@@ -596,12 +596,12 @@ export function createCurryView(canvas, opt = {}) {
     }
     // チーズ（溶けて下の形に沿って広がる）
     if (cheeseN) {
-      const NX2 = 110
+      const NX2 = 200
       const blobs = Array.from({ length: Math.min(cheeseN, 8) }, (_, i) => { const a = i * 2.4 + R(), d = Math.min(0.55, 0.15 + cheeseN * 0.05) * Math.sqrt(R()); return [Math.cos(a) * d + anchor[0] * 0.5, Math.sin(a) * d * 0.8, 0.28 + cheeseN * 0.035] })
       const cg = heightMesh(0, 0, RW, RH, NX2, Math.round(NX2 * RH / RW), (x, z) => {
         const [U, Vv] = toU(x, z); let m = 0
         for (const b of blobs) m = Math.max(m, 1 - Math.hypot(U - b[0], Vv - b[1]) / b[2])
-        m += fbm(x * 90, 5, z * 90) * 0.15
+        m += fbm(x * 40, 5, z * 40) * 0.06
         return m > 0 && Math.hypot(U, Vv) < 1.02 ? surf(x, z) + 0.0016 + 0.004 * sstep(0, 0.4, m) * Math.min(1, cheeseN / 3) : -1
       })
       const cm = new THREE.Mesh(cg, new THREE.MeshPhysicalMaterial({ color: 0xf5c84a, roughness: 0.28, clearcoat: 0.8, sheen: 0.4, sheenColor: new THREE.Color(0xffe6a0) }))

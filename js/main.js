@@ -406,7 +406,7 @@ function makeShareImage(fmt) {
   g.fillStyle = '#7d6a55'; g.font = '700 28px sans-serif'; g.textAlign = 'center'; g.fillText('#CURRYLAB', W / 2, H - 50)
   return c
 }
-function shareText() { return t('shareText', { name: recipe.productName, price: yen(recipe.price), sold: lastSum.sold, profit: yen(lastSum.profit) }) + '\n' + t('by') + '\n#CURRYLAB #カレー研究所\n' + location.origin + location.pathname }
+function shareText() { return t('shareText', { name: recipe.productName, price: yen(recipe.price), sold: lastSum.sold, profit: yen(lastSum.profit) }) + '\n' + t('by') + '\n#CURRYLAB #カレー研究所\n' + 'https://tom3games.com/play/curry-lab/' }
 function toast(msg) { const e = el('div', 'toast', msg); document.body.appendChild(e); setTimeout(() => e.remove(), 1400) }
 $('bShareGo').onclick = async () => {
   tap()
