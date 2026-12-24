@@ -3,8 +3,8 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import * as D from './db.js?v=4'
-import { LAYOUT } from './sim.js?v=4'
+import * as D from './db.js?v=5'
+import { LAYOUT } from './sim.js?v=5'
 
 const FILES = ['male-a', 'male-b', 'male-c', 'male-d', 'male-e', 'male-f', 'female-a', 'female-b', 'female-c', 'female-d', 'female-e', 'female-f']
 const A = { src: {}, clips: {}, h: 1, ready: false }
@@ -112,7 +112,16 @@ export function createShop(canvas) {
     const g = new THREE.Group(); g.add(ch); scene.add(g)
     const mixer = new THREE.AnimationMixer(ch), acts = {}
     for (const k of ['idle', 'walk', 'sit', 'emote-yes', 'emote-no', 'interact-right', 'pick-up']) if (A.clips[k]) acts[k] = mixer.clipAction(A.clips[k])
-    return { g, ch, mixer, acts, cur: null, file }
+    // 食べる時のスプーン（右手の先）
+    let armR = null; ch.traverse(o => { if (o.name === 'arm-right') armR = o })
+    let spoon = null
+    if (armR) {
+      spoon = new THREE.Group(); const sm = M(0xd4d7dc, 0.25, { metalness: 0.9 })
+      const h = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.14, 0.02), sm); h.position.y = -0.07; spoon.add(h)
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 6), sm); b.scale.set(1, 0.35, 1.3); b.position.set(0, -0.15, 0.01); spoon.add(b)
+      spoon.position.set(-0.27, 0, 0.05); spoon.rotation.x = Math.PI / 2; spoon.visible = false; armR.add(spoon)
+    }
+    return { g, ch, mixer, acts, cur: null, file, armR, spoon }
   }
   function play(p, name) { if (p.cur === name || !p.acts[name]) return; const a = p.acts[name]; a.reset().fadeIn(0.15).play(); if (p.cur && p.acts[p.cur]) p.acts[p.cur].fadeOut(0.15); p.cur = name }
   function release(id) { const p = live.get(id); if (!p) return; p.g.visible = false; (pool[p.file] = pool[p.file] || []).push(p); live.delete(id) }
@@ -196,6 +205,15 @@ export function createShop(canvas) {
         let d = face - p.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); p.g.rotation.y += d * Math.min(1, dt * 10)
         play(p, w.a === 'walk' ? 'walk' : w.a === 'sit' ? 'sit' : w.a === 'emote-no' || w.a === 'interact-right' ? w.a : (w.bubble && c.ev && c.ev.stars >= 4 ? 'emote-yes' : 'idle'))
         p.mixer.update(dt)
+        if (p.spoon) p.spoon.visible = !!w.eating
+        if (w.eating && p.armR) {
+          // すくう→口へ運ぶ→下ろす を繰り返す（座る動きの上に腕の角度を足す）
+          const ph = ((now / 1000) * 0.75 + c.id * 0.37) % 1
+          const up = ph < 0.15 ? 0 : ph < 0.45 ? Math.sin((ph - 0.15) / 0.3 * Math.PI / 2) : ph < 0.6 ? 1 : ph < 0.85 ? Math.cos((ph - 0.6) / 0.25 * Math.PI / 2) : 0
+          const scoop = ph < 0.15 ? Math.sin(ph / 0.15 * Math.PI) * 0.15 : 0
+          p.armR.rotation.x += -0.8 - up * 0.8 + scoop
+          p.armR.rotation.z += up * 0.7
+        }
         if (w.eating) { const dsh = dishes[c.seat]; dsh.visible = true; dsh.userData.roux.scale.setScalar(Math.max(0.2, 1 - (t - c.tServed) / Math.max(1, c.tEatEnd - c.tServed))) }
         if (w.bubble) {
           const key = w.bubble === 'react' ? c.ev.react : w.bubble === 'in' ? 'in' : w.bubble === 'thanks' ? 'thanks' : w.bubble

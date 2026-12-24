@@ -1,11 +1,11 @@
 // 画面の流れ: 読み込み → タイトル → 遊び方 → 研究室（レシピ）→ 調理 → 完成（名前・値段）→ 店 → 結果 → 改良
-import '../sfx.js?v=4'
+import '../sfx.js?v=5'
 import * as THREE from 'three'
-import * as D from './db.js?v=4'
-import * as S from './sim.js?v=4'
-import { createCurryView, ingredientThumb } from './curry3d.js?v=4'
-import { createShop, loadChars } from './shop.js?v=4'
-import { t, nm, yen, LANG, setLang, reviewText, titleName, react } from './i18n.js?v=4'
+import * as D from './db.js?v=5'
+import * as S from './sim.js?v=5'
+import { createCurryView, ingredientThumb } from './curry3d.js?v=5'
+import { createShop, loadChars } from './shop.js?v=5'
+import { t, nm, yen, LANG, setLang, reviewText, titleName, react } from './i18n.js?v=5'
 window.__jsUp = true
 
 const $ = id => document.getElementById(id)
