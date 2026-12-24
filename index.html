@@ -253,15 +253,18 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
   var errs=[];
   window.addEventListener('error',function(e){errs.push((e.message||'error')+' @'+(e.filename||'')+':'+(e.lineno||''))});
   window.addEventListener('unhandledrejection',function(e){errs.push('reject: '+(e.reason&&e.reason.message||e.reason))});
-  setTimeout(function(){
-    if(window.__curryReady) return;
+  function show(){
+    if(window.__curryReady||document.getElementById('boot-err')) return;
     var d=document.createElement('div');d.id='boot-err';
     d.textContent='起動できませんでした / failed to start\n'+(errs.join('\n')||'(no error captured)')+'\n'+navigator.userAgent;
     document.body.appendChild(d);
-  },8000);
+  }
+  // JS が動き始めていれば読み込み中なので待つ。動かないまま12秒、または動いたのにエラーで60秒たっても準備できない時だけ出す
+  setTimeout(function(){ if(!window.__jsUp) show() },12000);
+  setTimeout(function(){ if(errs.length) show() },60000);
 })();
 </script>
-<script type="module" src="js/main.js?v=3"></script>
-<script src="support.js?v=3" data-ja="カレー1杯" data-en="a plate of curry" data-ko="카레 한 접시"></script>
+<script type="module" src="js/main.js?v=4"></script>
+<script src="support.js?v=4" data-ja="カレー1杯" data-en="a plate of curry" data-ko="카레 한 접시"></script>
 </body>
 </html>
