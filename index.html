@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>カレー研究所 CURRY LAB</title>
+<meta name="description" content="スパイス・具材・隠し味・煮込み時間を決めて自分だけのカレーを作り、名前と値段をつけて店で売る。お客さんの反応と売上を見て改良していく3Dカレー研究ゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="カレー研究所 CURRY LAB">
+<meta property="og:description" content="自分だけのカレーを作って、店で売る。売上と口コミを見て改良する3Dゲーム。">
+<meta property="og:image" content="https://tom3games.github.io/curry-lab/og.png">
+<meta property="og:url" content="https://tom3games.github.io/curry-lab/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2a1d14">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+[hidden]{display:none!important}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,canvas{touch-action:manipulation}
+#boot-err{position:fixed;inset:auto 8px 8px 8px;z-index:99;background:#fff;color:#b00;font:12px/1.4 monospace;white-space:pre-wrap;padding:10px;border-radius:8px}
+:root{--bg:#1f150e;--panel:#2c1f15;--line:#4a3626;--ink:#f6ecd9;--mute:#bba78c;--acc:#f0a53a;--acc2:#d9542b;--good:#7fc46a;--bad:#e46a5a;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow:hidden}
+.view{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input{font:inherit}
+.btn{min-height:48px;padding:0 18px;border-radius:99px;font-weight:800;font-size:16px;background:var(--acc);color:#2a1606;box-shadow:0 3px 0 #a8651b}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a8651b}
+.btn.sub{background:#3b2a1d;color:var(--ink);box-shadow:0 3px 0 #170f09}
+.btn.big{min-height:60px;font-size:20px;padding:0 30px}
+.ico{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.35);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.ico svg{width:22px;height:22px}
+/* 読み込み */
+#vLoad{align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#4a2c14,#1a100a)}
+.potload{width:120px;height:90px;position:relative}
+.potload i{position:absolute;bottom:0;left:10px;right:10px;height:56px;border-radius:0 0 40px 40px;background:#6b6f75;box-shadow:inset 0 -8px 0 #4b4e53}
+.potload b{position:absolute;left:16px;right:16px;bottom:44px;height:14px;border-radius:50%;background:#a5601c;animation:bub 1.2s ease-in-out infinite}
+.potload s{position:absolute;bottom:62px;width:14px;height:26px;border-radius:50%;background:rgba(255,255,255,.25);filter:blur(3px);animation:steam 2s ease-in infinite}
+@keyframes bub{50%{transform:scaleY(1.25)}}@keyframes steam{0%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+.bar{width:200px;height:6px;border-radius:9px;background:#3b2a1d;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+/* タイトル */
+#vTitle{background:#1a100a}
+#titleStage{position:absolute;inset:0}#titleStage canvas{width:100%;height:100%;display:block}
+.tTop{position:relative;padding:max(14px,env(safe-area-inset-top)) 14px 0;display:flex;justify-content:flex-end;gap:8px}
+.tMid{position:relative;margin-top:auto;padding:0 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,rgba(20,12,6,.92) 30%)}
+.logo{font-size:44px;font-weight:900;letter-spacing:.04em;line-height:1;text-shadow:0 3px 0 #000;margin:0}
+.logo small{display:block;font-size:14px;letter-spacing:.32em;color:var(--acc);margin-top:6px}
+.lead{margin:0;color:var(--mute);font-size:15px;text-align:center}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* 遊び方 */
+#vHow{background:#1a100a;padding:max(20px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));gap:10px}
+.howCard{flex:none;background:var(--panel);border-radius:18px;padding:20px;min-height:200px;display:flex;flex-direction:column;gap:12px}
+.howCard svg{width:64px;height:64px}
+.howCard h2{margin:0;font-size:21px}.howCard p{margin:0;color:var(--mute);line-height:1.6;font-size:15px}
+.howNav{display:flex;align-items:center;justify-content:space-between}
+.pg{color:var(--mute);font-weight:700}
+#howAd{flex:1;min-height:120px;display:flex;align-items:center;justify-content:center}
+/* 研究室 */
+#vLab{background:var(--bg)}
+.stage{position:relative;flex:none;height:40%;min-height:200px;background:#2a1d14}
+.stage canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hud>*{pointer-events:auto}
+.chipCost{background:rgba(0,0,0,.55);border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
+.taste{position:absolute;left:8px;bottom:8px;right:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;pointer-events:none}
+.taste div{background:rgba(0,0,0,.55);border-radius:8px;padding:4px 5px;font-size:10px;color:var(--mute);line-height:1.2}
+.taste b{display:block;color:var(--ink);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.taste i{display:block;height:4px;border-radius:3px;background:#5a4330;margin-top:3px;overflow:hidden}.taste i u{display:block;height:100%;background:var(--acc)}
+.warns{position:absolute;left:8px;right:8px;bottom:62px;display:flex;gap:4px;flex-wrap:wrap;pointer-events:none}
+.warns span{font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(120,30,20,.85)}
+.warns span.g{background:rgba(40,90,40,.85)}
+.tabs{flex:none;display:flex;overflow-x:auto;scrollbar-width:none;background:#170f09;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 1 0;min-width:0;padding:9px 1px 7px;font-size:10.5px;white-space:nowrap;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;border-bottom:3px solid transparent}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+.panel{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sec{margin:0 0 14px}.sec h3{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 12px;border-radius:99px;background:#3b2a1d;font-size:13px;font-weight:700}
+.chips button.on{background:var(--acc);color:#2a1606}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.card{background:#33241a;border-radius:10px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;min-height:86px;position:relative}
+.card img{width:56px;height:56px}
+.card.on{outline:2px solid var(--acc);background:#4a3220}
+.card .n{position:absolute;top:2px;right:4px;background:var(--acc);color:#2a1606;border-radius:99px;min-width:18px;font-size:11px;padding:0 4px}
+.card .sw{width:56px;height:56px;border-radius:50%}
+.item{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;background:#33241a;border-radius:10px;padding:6px 8px;margin-bottom:6px}
+.item img{width:44px;height:44px}
+.item .nm{font-weight:700;font-size:13px}.item .sub{font-size:11px;color:var(--mute)}
+.item input[type=range]{width:100%}
+.item .x{width:36px;height:36px;border-radius:50%;background:#4a3626;font-weight:900}
+.cutsel{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.cutsel button{font-size:11px;padding:3px 8px;border-radius:99px;background:#4a3626}.cutsel button.on{background:var(--acc);color:#2a1606}
+input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:#5a4330}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--acc);margin-top:-9px;box-shadow:0 1px 3px #000}
+.lv{display:grid;grid-template-columns:5.5em repeat(5,1fr);gap:3px;align-items:center;margin-bottom:4px;font-size:13px;font-weight:700}
+.lv button{height:32px;border-radius:7px;background:#3b2a1d;font-size:10px;color:var(--mute)}
+.lv button.on{background:var(--acc);color:#2a1606}
+.foot{flex:none;display:flex;gap:8px;padding:8px 12px max(10px,env(safe-area-inset-bottom));background:#170f09;border-top:1px solid var(--line)}
+.foot .btn{flex:1}
+/* 調理 */
+.cookOv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(15,9,5,.55);font-weight:800;font-size:18px}
+.cookOv .bar{width:60%}
+/* 完成 */
+#vDone .stage{height:48%}
+.form{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.form label{font-size:12px;color:var(--mute);font-weight:700;display:flex;flex-direction:column;gap:4px}
+.form input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#33241a;color:var(--ink);padding:0 12px;font-size:16px;-webkit-user-select:text;user-select:text}
+.price{display:flex;align-items:center;gap:8px}
+.price b{font-size:26px;min-width:5.2em;text-align:center}
+.price button{width:44px;height:44px;border-radius:50%;background:#3b2a1d;font-weight:900;font-size:18px}
+.fair{font-size:12px;color:var(--mute)}
+/* 店 */
+#vShop{background:#000}
+#shopCv{position:absolute;inset:0;width:100%;height:100%}
+.shopTop{position:absolute;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+.shopTop>div{background:rgba(20,12,6,.75);border-radius:12px;padding:6px 10px;font-weight:800;pointer-events:auto}
+.clock{font-size:22px;font-variant-numeric:tabular-nums}
+.stat{font-size:12px;color:var(--mute);text-align:right}.stat b{color:var(--ink);font-size:15px}
+.speed{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:6px;background:rgba(20,12,6,.8);padding:6px;border-radius:99px}
+.speed button{min-width:46px;height:42px;border-radius:99px;font-weight:800;font-size:14px;background:#3b2a1d}
+.speed button.on{background:var(--acc);color:#2a1606}
+.camBtn{position:absolute;right:10px;bottom:max(70px,calc(env(safe-area-inset-bottom) + 64px))}
+#bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#2a1606;font-weight:800;font-size:12px;padding:4px 8px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.bub:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub.good{background:#ffe7a8}.bub.bad{background:#ffd0c8}
+.custCard{position:absolute;left:10px;right:10px;bottom:max(70px,calc(env(safe-area-inset-bottom) + 64px));background:rgba(20,12,6,.92);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5}
+.custCard b{font-size:15px}
+/* 結果 */
+#vResult{background:var(--bg)}
+.resScroll{flex:1;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 14px 12px}
+.resHead{display:flex;gap:12px;align-items:center}
+.resHead img{width:96px;height:96px;border-radius:14px;object-fit:cover;background:#2a1d14}
+.resHead h2{margin:0;font-size:20px;word-break:break-all}
+.big{font-size:30px;font-weight:900}
+.kv{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;font-size:14px;margin:10px 0;background:var(--panel);border-radius:12px;padding:10px 12px}
+.kv span:nth-child(3n+2){font-weight:800;text-align:right}.kv span:nth-child(3n){font-size:11px;color:var(--mute);text-align:right}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.titles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.titles span{background:linear-gradient(#f6c25a,#d98a22);color:#2a1606;font-weight:900;padding:5px 12px;border-radius:99px;font-size:13px}
+.rv{background:var(--panel);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;line-height:1.5}
+.rv .who{font-size:11px;color:var(--mute)}.st{color:var(--acc);letter-spacing:1px}
+.types{display:grid;grid-template-columns:auto 1fr 2.4em;gap:4px 8px;align-items:center;font-size:12px}
+.types i{height:8px;border-radius:9px;background:#3b2a1d;overflow:hidden}.types i u{display:block;height:100%;background:var(--acc)}
+.resBtns{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 14px max(12px,env(safe-area-inset-bottom));background:#170f09}
+.resBtns .row .btn{flex:1}
+#bAgain{width:100%}
+/* 共有・コレクション */
+.modal{position:fixed;inset:0;background:#140c07;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));gap:10px;z-index:20}
+.modal h2{margin:0;font-size:18px}
+#sharePrev{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#sharePrev canvas{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 4px 20px #000}
+.colList{flex:1;overflow-y:auto}
+.colItem{display:grid;grid-template-columns:64px 1fr;gap:10px;background:var(--panel);border-radius:12px;padding:8px;margin-bottom:8px}
+.colItem img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#2a1d14}
+.colItem .nm{font-weight:800;word-break:break-all}.colItem .sub{font-size:12px;color:var(--mute)}
+.colItem .row{justify-content:flex-start;margin-top:6px}.colItem .row button{min-height:34px;padding:0 12px;border-radius:99px;background:#3b2a1d;font-size:12px;font-weight:700}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);padding:10px 18px;border-radius:99px;font-weight:800;z-index:30;pointer-events:none}
+</style>
+</head>
+<body>
+<section id="vLoad" class="view">
+  <div class="potload"><s style="left:40px"></s><s style="left:66px;animation-delay:.7s"></s><b></b><i></i></div>
+  <div id="loadTxt" style="font-weight:800">スパイスを炒めています</div>
+  <div class="bar"><i id="loadBar"></i></div>
+</section>
+
+<section id="vTitle" class="view" hidden>
+  <div id="titleStage"></div>
+  <div class="tTop"><button class="ico" id="bLang" style="width:auto;min-width:40px;padding:0 12px;border-radius:99px">EN</button><button class="ico" id="bSound" aria-label="sound"></button></div>
+  <div class="tMid">
+    <h1 class="logo" id="tLogo">カレー研究所<small>CURRY LAB</small></h1>
+    <p class="lead" id="tLead"></p>
+    <button class="btn big" id="bStart"></button>
+    <div class="row"><button class="btn sub" id="bCol"></button><button class="btn sub" id="bHow"></button></div>
+  </div>
+</section>
+
+<section id="vHow" class="view" hidden>
+  <div class="howCard"><div id="howIco"></div><h2 id="howH"></h2><p id="howP"></p></div>
+  <div class="howNav"><span class="pg" id="howPg">1/3</span><button class="btn" id="bHowNext"></button></div>
+  <div id="howAd"></div>
+</section>
+
+<section id="vLab" class="view" hidden>
+  <div class="stage" id="labStage">
+    <canvas id="curryCv"></canvas>
+    <div class="hud"><button class="ico" id="bLabHome" aria-label="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button><span class="chipCost" id="costChip"></span></div>
+    <div class="warns" id="warns"></div>
+    <div class="taste" id="taste"></div>
+    <div class="cookOv" id="cookOv" hidden><div id="cookTxt"></div><div class="bar"><i id="cookBar"></i></div><button class="btn sub" id="bSkipCook"></button></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="panel" id="panel"></div>
+  <div class="foot"><button class="btn" id="bCook"></button></div>
+</section>
+
+<section id="vDone" class="view" hidden>
+  <div class="stage" id="doneStage"></div>
+  <div class="form">
+    <label><span id="lName"></span><input type="text" id="inName" maxlength="40" autocomplete="off"></label>
+    <label><span id="lDesc"></span><input type="text" id="inDesc" maxlength="80" autocomplete="off"></label>
+    <label><span id="lPrice"></span><div class="price"><button id="pDown">-</button><b id="priceTxt"></b><button id="pUp">+</button></div><span class="fair" id="fairTxt"></span></label>
+  </div>
+  <div class="foot"><button class="btn sub" id="bBackLab"></button><button class="btn" id="bOpen"></button></div>
+</section>
+
+<section id="vShop" class="view" hidden>
+  <canvas id="shopCv"></canvas>
+  <div id="bubbles"></div>
+  <div class="shopTop"><div><div class="clock" id="clock">11:00</div></div><div class="stat"><div><span id="lSold"></span> <b id="sSold">0</b></div><div><span id="lSales"></span> <b id="sSales">0</b></div><div><span id="lQueue"></span> <b id="sQueue">0</b></div></div></div>
+  <button class="ico camBtn" id="bCam" aria-label="camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg></button>
+  <div class="custCard" id="custCard" hidden></div>
+  <div class="speed" id="speed"><button data-s="0" aria-label="pause"><svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg></button><button data-s="1">1x</button><button data-s="2">2x</button><button data-s="5">5x</button><button data-s="99" id="bSkip">&#9654;&#9654;|</button></div>
+</section>
+
+<section id="vResult" class="view" hidden>
+  <div class="resScroll" id="resBody"></div>
+  <div class="resBtns">
+    <button class="btn big" id="bAgain"></button>
+    <div class="row"><button class="btn sub" id="bResell"></button><button class="btn sub" id="bShare"></button><button class="btn sub" id="bResCol"></button></div>
+  </div>
+</section>
+
+<div class="modal" id="mShare" hidden>
+  <h2 id="shareH"></h2>
+  <div class="chips" id="shareFmt"></div>
+  <div id="sharePrev"></div>
+  <div class="row"><button class="btn" id="bShareGo"></button><button class="btn sub" id="bShareX"></button><button class="btn sub" id="bShareCopy"></button><button class="btn sub" id="bShareClose"></button></div>
+</div>
+
+<div class="modal" id="mCol" hidden>
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="colH"></h2><button class="btn sub" id="bColClose"></button></div>
+  <div class="colList" id="colList"></div>
+  <button class="btn" id="bColNew"></button>
+</div>
+
+<script>
+(function(){
+  var opt={passive:false};
+  ['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},opt)});
+  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},opt);
+  var last=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-last<300&&!(e.target.closest&&e.target.closest('button,a,input')))e.preventDefault();last=n},opt);
+  document.addEventListener('dblclick',function(e){e.preventDefault()},opt);
+  window.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},opt);
+  window.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0',';'].indexOf(e.key)>=0)e.preventDefault()});
+})();
+(function(){
+  var errs=[];
+  window.addEventListener('error',function(e){errs.push((e.message||'error')+' @'+(e.filename||'')+':'+(e.lineno||''))});
+  window.addEventListener('unhandledrejection',function(e){errs.push('reject: '+(e.reason&&e.reason.message||e.reason))});
+  setTimeout(function(){
+    if(window.__curryReady) return;
+    var d=document.createElement('div');d.id='boot-err';
+    d.textContent='起動できませんでした / failed to start\n'+(errs.join('\n')||'(no error captured)')+'\n'+navigator.userAgent;
+    document.body.appendChild(d);
+  },8000);
+})();
+</script>
+<script type="module" src="js/main.js?v=1"></script>
+<script src="support.js?v=1" data-ja="カレー1杯" data-en="a plate of curry" data-ko="카레 한 접시"></script>
+</body>
+</html>

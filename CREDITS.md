@@ -1,0 +1,22 @@
+- snd/bgm.mp3: Bossa Shop Theme, in Low-Fi and HD / SpringySpringo / CC-BY 3.0,CC0
+- snd/simmer.mp3: 40 CC0 water / splash / slime SFX / rubberduck / CC0
+- snd/bub1.mp3: 40 CC0 water / splash / slime SFX / rubberduck / CC0
+- snd/bub2.mp3: 40 CC0 water / splash / slime SFX / rubberduck / CC0
+- snd/bell.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/dishes1.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/dishes2.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/glass.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/coin.mp3: Coin Drop / Vinrax / CC0
+- snd/crowd.mp3: Crowd Shouting/Speaking Ambience / StarNinjas / CC0
+- snd/jingle_ok.mp3: 85 Short music jingles / Kenney / CC0
+- snd/jingle_bad.mp3: 85 Short music jingles / Kenney / CC0
+- snd/click.mp3: Interface Sounds / Kenney / CC0
+- snd/street.mp3: 上の41〜65秒（静かな通り・車が1台通る）を1.5秒の重ね合わせで継ぎ目なしのループにしたもの（22.5秒・16kHz・WAV） / cori / Public domain
+- snd/sizzle.mp3: "Oil boiling" Ezwa / Public domain (Wikimedia Commons)
+- snd/cut1-3.mp3: "Cutting beet greens" "Chopping leeks" hugh / Public domain (Wikimedia Commons)
+- snd/dish1.mp3, shake1-2.mp3: riverside-roast から流用（出所は riverside-roast/CREDITS.md の音の欄）
+- snd/grunt_01-03.mp3: "Little grunts" / CC0 (OpenGameArt、_assets/audio/little-grunts)
+
+## 3D
+- 客の人物: Kenney "Mini Characters" CC0 (assets/chars/License-kenney.txt)
+- three.js r185 (MIT)

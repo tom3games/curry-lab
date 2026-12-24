@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#111}canvas{width:400px;height:400px;display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/":"../vendor/addons/"}}</script></head><body><canvas id="c"></canvas>
+<script type="module">
+import { createCurryView } from '../js/curry3d.js'
+import * as S from '../js/sim.js'
+const q = new URLSearchParams(location.search), v = createCurryView(document.getElementById('c'), { keep: true })
+window.show = (patch) => { const r = S.normalize(Object.assign(S.newRecipe(), patch)); const P = S.analyze(r); v.build(P.r, P); v.V.auto = false; if (patch.yaw != null) v.V.yaw = patch.yaw; if (patch.pitch != null) v.V.pitch = patch.pitch; if (patch.zoom) v.V.dist = v.V.fit * patch.zoom; v.render(); return { ...v.stats(), color: P.colorKind } }
+window.errs = []; addEventListener('error', e => errs.push(e.message))
+window.ready = true
+</script></body></html>
