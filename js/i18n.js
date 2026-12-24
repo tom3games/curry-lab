@@ -1,5 +1,5 @@
 // 画面の言葉と口コミの文型（日本語・英語）。商品名などの入力文字は textContent でだけ出す
-import * as D from './db.js'
+import * as D from './db.js?v=2'
 
 export let LANG = (() => { try { const s = localStorage.getItem('curry.lang'); if (s) return s } catch (e) {} return /^ja/i.test(navigator.language || '') ? 'ja' : 'en' })()
 export function setLang(l) { LANG = l; try { localStorage.setItem('curry.lang', l) } catch (e) {} }
