@@ -132,7 +132,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .custCard{position:absolute;left:10px;right:10px;bottom:max(70px,calc(env(safe-area-inset-bottom) + 64px));background:rgba(20,12,6,.92);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5}
 .custCard b{font-size:15px}
 /* 結果 */
-#vResult{background:var(--bg)}
+#vResult{background:var(--bg);padding-bottom:calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px) + 8px)}
 .resScroll{flex:1;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 14px 12px}
 .resHead{display:flex;gap:12px;align-items:center}
 .resHead img{width:96px;height:96px;border-radius:14px;object-fit:cover;background:#2a1d14}
@@ -146,7 +146,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .rv .who{font-size:11px;color:var(--mute)}.st{color:var(--acc);letter-spacing:1px}
 .types{display:grid;grid-template-columns:auto 1fr 2.4em;gap:4px 8px;align-items:center;font-size:12px}
 .types i{height:8px;border-radius:9px;background:#3b2a1d;overflow:hidden}.types i u{display:block;height:100%;background:var(--acc)}
-.resBtns{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 14px max(12px,env(safe-area-inset-bottom));background:#170f09}
+.resBtns{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 14px 10px;background:#170f09}
 .resBtns .row .btn{flex:1}
 #bAgain{width:100%}
 /* 共有・コレクション */
@@ -261,7 +261,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
   },8000);
 })();
 </script>
-<script type="module" src="js/main.js?v=2"></script>
-<script src="support.js?v=2" data-ja="カレー1杯" data-en="a plate of curry" data-ko="카레 한 접시"></script>
+<script type="module" src="js/main.js?v=3"></script>
+<script src="support.js?v=3" data-ja="カレー1杯" data-en="a plate of curry" data-ko="카레 한 접시"></script>
 </body>
 </html>

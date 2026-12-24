@@ -4,8 +4,8 @@
 import * as THREE from 'three'
 import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import * as D from './db.js?v=2'
-import { rng } from './sim.js?v=2'
+import * as D from './db.js?v=3'
+import { rng } from './sim.js?v=3'
 
 const V3 = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }

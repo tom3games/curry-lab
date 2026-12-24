@@ -1,6 +1,6 @@
 // 味・原価・客の判断・1日の営業・口コミ・称号。画面や3Dに一切さわらない（node でもそのまま動く）
 // 同じレシピ・同じ種なら必ず同じ結果。営業は1分きざみで進め、早送りや飛ばしは「何分進めるか」を変えるだけ
-import * as D from './db.js?v=2'
+import * as D from './db.js?v=3'
 
 export const SCHEMA = 1
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))

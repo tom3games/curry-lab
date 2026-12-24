@@ -3,8 +3,8 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import * as D from './db.js?v=2'
-import { LAYOUT } from './sim.js?v=2'
+import * as D from './db.js?v=3'
+import { LAYOUT } from './sim.js?v=3'
 
 const FILES = ['male-a', 'male-b', 'male-c', 'male-d', 'male-e', 'male-f', 'female-a', 'female-b', 'female-c', 'female-d', 'female-e', 'female-f']
 const A = { src: {}, clips: {}, h: 1, ready: false }
