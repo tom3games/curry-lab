@@ -15,7 +15,7 @@ const STAR = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4
 function starsEl(n) { const s = el('span', 'st'); s.setAttribute('aria-label', n + '/5'); for (let i = 0; i < 5; i++) s.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" width="13" height="13"><path d="${STAR}" fill="${i < n ? '#f0a53a' : 'none'}" stroke="#f0a53a" stroke-width="1.6"/></svg>`); return s }
 function drawStars(g, n, x, y, size) { const p = new Path2D(STAR); for (let i = 0; i < 5; i++) { g.save(); g.translate(x + i * size * 1.1, y - size); g.scale(size / 24, size / 24); g.lineWidth = 2; g.strokeStyle = '#f0a53a'; g.fillStyle = '#f0a53a'; if (i < n) g.fill(p); g.stroke(p); g.restore() } return x + 5 * size * 1.1 }
 Snd.def({ click: 'snd/click.mp3', sizzle: 'snd/sizzle.mp3', cut: ['snd/cut1.mp3', 'snd/cut2.mp3', 'snd/cut3.mp3'], dish: 'snd/dish1.mp3', shake: ['snd/shake1.mp3', 'snd/shake2.mp3'], bub: ['snd/bub1.mp3', 'snd/bub2.mp3'], bell: 'snd/bell.mp3', coin: 'snd/coin.mp3', dishes: ['snd/dishes1.mp3', 'snd/dishes2.mp3'], glass: 'snd/glass.mp3', ok: 'snd/jingle_ok.mp3', bad: 'snd/jingle_bad.mp3', grunt: ['snd/grunt_01.mp3', 'snd/grunt_02.mp3', 'snd/grunt_03.mp3'] })
-const tap = () => Snd.play('click', { vol: 0.5 })
+const tap = () => Snd.play('click', { vol: 0.65 })
 addEventListener('pointerdown', () => Snd.init(), { capture: true })
 
 // ---------- 保存 ----------
@@ -154,7 +154,7 @@ function renderPanel() {
       for (const I of D.INGREDIENTS.filter(x => x.cat === cat)) {
         const on = r.ingredients.some(x => x.id === I.id), c = el('button', 'card' + (on ? ' on' : '')), img = el('img'); img.src = thumb('ing', I.id); img.alt = ''
         c.append(img, el('span', '', nm(I))); c.dataset.ing = I.id
-        c.onclick = () => { tap(); const i = r.ingredients.findIndex(x => x.id === I.id); if (i >= 0) r.ingredients.splice(i, 1); else if (r.ingredients.length < 16) { r.ingredients.push({ id: I.id, g: I.g, cut: I.cuts.includes('normal') ? 'normal' : I.cuts[0] }); Snd.play('cut', { vol: 0.4 }) } changed() }
+        c.onclick = () => { tap(); const i = r.ingredients.findIndex(x => x.id === I.id); if (i >= 0) r.ingredients.splice(i, 1); else if (r.ingredients.length < 16) { r.ingredients.push({ id: I.id, g: I.g, cut: I.cuts.includes('normal') ? 'normal' : I.cuts[0] }); Snd.play('cut', { vol: 0.52 }) } changed() }
         g.appendChild(c)
       }
       p.appendChild(sec({ meat: LANG === 'ja' ? '肉' : 'Meat', sea: LANG === 'ja' ? '魚介' : 'Seafood', other: LANG === 'ja' ? 'その他' : 'Other', veg: LANG === 'ja' ? '野菜・果物' : 'Veg & fruit' }[cat], g))
@@ -169,7 +169,7 @@ function renderPanel() {
     })
     p.appendChild(sec(t('add'), chips(D.SECRETS, o => r.secrets.some(x => x.id === o.id), o => { const i = r.secrets.findIndex(x => x.id === o.id); if (i >= 0) r.secrets.splice(i, 1); else if (r.secrets.length < 12) r.secrets.push({ id: o.id, g: o.g }) })))
   } else if (tab === 'cook') {
-    p.appendChild(sec(t('onion'), chips(D.ONION_FRY, o => r.cooking.onion === o.id, o => { r.cooking.onion = o.id; Snd.play('sizzle', { vol: 0.35 }) })))
+    p.appendChild(sec(t('onion'), chips(D.ONION_FRY, o => r.cooking.onion === o.id, o => { r.cooking.onion = o.id; Snd.play('sizzle', { vol: 0.45 }) })))
     p.appendChild(sec(t('meat'), chips(D.MEAT_COOK, o => r.cooking.meat === o.id, o => r.cooking.meat = o.id)))
     p.appendChild(sec(t('timing'), chips(D.TIMING, o => r.cooking.timing === o.id, o => r.cooking.timing = o.id)))
     p.appendChild(sec(t('heat'), chips(D.HEAT, o => r.cooking.heat === o.id, o => r.cooking.heat = o.id)))
@@ -185,13 +185,13 @@ function renderPanel() {
     for (const T of D.TOPPINGS) {
       const x = r.toppings.find(q => q.id === T.id), c = el('button', 'card' + (x ? ' on' : '')), img = el('img'); img.src = thumb('top', T.id); img.alt = ''
       c.append(img, el('span', '', nm(T))); if (x) c.appendChild(el('span', 'n', '×' + x.n)); c.dataset.top = T.id
-      c.onclick = () => { tap(); const i = r.toppings.findIndex(q => q.id === T.id); if (i < 0) { if (r.toppings.length < 12) r.toppings.push({ id: T.id, n: 1 }) } else if (r.toppings[i].n < T.max) r.toppings[i].n++; else r.toppings.splice(i, 1); Snd.play('dish', { vol: 0.35 }); changed() }
+      c.onclick = () => { tap(); const i = r.toppings.findIndex(q => q.id === T.id); if (i < 0) { if (r.toppings.length < 12) r.toppings.push({ id: T.id, n: 1 }) } else if (r.toppings[i].n < T.max) r.toppings[i].n++; else r.toppings.splice(i, 1); Snd.play('dish', { vol: 0.45 }); changed() }
       g.appendChild(c)
     }
     p.appendChild(sec(t('cats.top') + (LANG === 'ja' ? '（押すたびに1個増える）' : ' (tap again to add more)'), g))
   } else if (tab === 'plate') {
     const g = el('div', 'grid')
-    for (const o of D.PLATES) { const c = el('button', 'card' + (r.plate === o.id ? ' on' : '')), sw = el('span', 'sw'); sw.style.background = '#' + o.col.toString(16).padStart(6, '0'); sw.style.border = '3px solid ' + (o.wide ? '#b8954a' : o.line ? '#1f4da6' : '#00000033'); c.append(sw, el('span', '', nm(o))); c.onclick = () => { tap(); r.plate = o.id; Snd.play('dish', { vol: 0.4 }); changed() }; g.appendChild(c) }
+    for (const o of D.PLATES) { const c = el('button', 'card' + (r.plate === o.id ? ' on' : '')), sw = el('span', 'sw'); sw.style.background = '#' + o.col.toString(16).padStart(6, '0'); sw.style.border = '3px solid ' + (o.wide ? '#b8954a' : o.line ? '#1f4da6' : '#00000033'); c.append(sw, el('span', '', nm(o))); c.onclick = () => { tap(); r.plate = o.id; Snd.play('dish', { vol: 0.52 }); changed() }; g.appendChild(c) }
     p.appendChild(sec(t('cats.plate'), g))
     p.appendChild(sec(t('ricePos'), chips(D.RICE_POS, o => r.layout.rice === o.id, o => r.layout.rice = o.id)))
     p.appendChild(sec(t('rouxPos'), chips(D.ROUX_POS, o => r.layout.roux === o.id, o => r.layout.roux = o.id)))
@@ -214,11 +214,11 @@ $('bCook').onclick = () => {
   tap(); rebuild(true); $('cookOv').hidden = false; view3d.V.steamOn = 0
   const steps = t('cooking'), sounds = ['sizzle', 'shake', 'cut', 'bub', 'dish']
   let i = 0, t0 = performance.now()
-  const next = () => { if (i >= steps.length) return finishCook(); $('cookTxt').textContent = steps[i]; $('cookBar').style.width = ((i + 1) / steps.length * 100) + '%'; Snd.play(sounds[i], { vol: 0.5 }); i++; cooking = setTimeout(next, 700) }
+  const next = () => { if (i >= steps.length) return finishCook(); $('cookTxt').textContent = steps[i]; $('cookBar').style.width = ((i + 1) / steps.length * 100) + '%'; Snd.play(sounds[i], { vol: 0.65 }); i++; cooking = setTimeout(next, 700) }
   next()
 }
 $('bSkipCook').onclick = () => { tap(); finishCook() }
-function finishCook() { clearTimeout(cooking); cooking = null; $('cookOv').hidden = true; view3d.V.steamOn = 1; Snd.play('dish', { vol: 0.6 }); openDone() }
+function finishCook() { clearTimeout(cooking); cooking = null; $('cookOv').hidden = true; view3d.V.steamOn = 1; Snd.play('dish', { vol: 0.78 }); openDone() }
 
 // ---------- 完成 ----------
 function fairPrice() { return Math.max(100, Math.round((260 + P.H * 9.5 + P.fill * 3 + P.S.lux * 14 + P.look.beauty * 1.2) / 10) * 10) }
@@ -262,7 +262,7 @@ function openShop(same) {
   const col = new THREE.Color().setRGB(...P.color.map(c => c * 0.8), THREE.SRGBColorSpace)
   shop.setDay(day, { name: recipe.productName, priceText: yen(recipe.price), photo, rouxColor: col })
   gameT = D.OPEN - 12; acc = 0; lastF = performance.now(); setSpeed(1); $('custCard').hidden = true
-  Snd.loop('amb', 'snd/street.mp3', 0.22); Snd.loop('bgm', 'snd/bgm.mp3', 0.16); Snd.play('bell', { vol: 0.5 })
+  Snd.loop('amb', 'snd/street.mp3', 0.12); Snd.loop('bgm', 'snd/bgm.mp3', 0.36); Snd.play('bell', { vol: 0.65 })
   cancelAnimationFrame(shopRaf); shopRaf = requestAnimationFrame(shopLoop)
 }
 function setSpeed(s) {
@@ -290,7 +290,7 @@ function shopLoop(now) {
   $('clock').textContent = (gameT >= D.CLOSE ? t('close') + ' ' : '') + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0')
   const sold = day.sales.filter(s => s[0] <= gameT)
   const n = sold.length, rev = n ? sold[n - 1][1] : 0
-  if (n > soldShown) { Snd.play('coin', { vol: 0.25, jitter: 0.08 }); soldShown = n }
+  if (n > soldShown) { Snd.play('coin', { vol: 0.33, jitter: 0.08 }); soldShown = n }
   if (n < soldShown) soldShown = n
   $('sSold').textContent = n; $('sSales').textContent = yen(rev)
   $('sQueue').textContent = day.cust.filter(c => c.tQueue != null && c.tQueue <= gameT && gameT < Math.min(c.tSeatGo ?? Infinity, c.tLeaveQ ?? Infinity)).length
@@ -303,7 +303,7 @@ function drawBubbles(list) {
     if (!text) continue
     const k = b.id + ':' + b.key; keep.add(k)
     let e = bubEls.get(k); if (!e) { e = el('div', 'bub ' + (['great', 'spicyhappy', 'thanks', 'photo', 'in'].includes(b.key) ? 'good' : ['bad', 'bitter', 'spicy', 'shock', 'sweet'].includes(b.key) ? 'bad' : ''), text); host.appendChild(e); bubEls.set(k, e)
-      if (!heard.has(k) && speed <= 2) { heard.add(k); if (['spicy', 'bad', 'bitter', 'shock'].includes(b.key)) Snd.play('grunt', { vol: 0.35, jitter: 0.1 }); else if (b.key === 'great' || b.key === 'spicyhappy') Snd.play('glass', { vol: 0.25 }) } }
+      if (!heard.has(k) && speed <= 2) { heard.add(k); if (['spicy', 'bad', 'bitter', 'shock'].includes(b.key)) Snd.play('grunt', { vol: 0.45, jitter: 0.1 }); else if (b.key === 'great' || b.key === 'spicyhappy') Snd.play('glass', { vol: 0.33 }) } }
     e.style.left = (b.x * W) + 'px'; e.style.top = (b.y * H) + 'px'
   }
   for (const [k, e] of bubEls) if (!keep.has(k)) { e.remove(); bubEls.delete(k) }
@@ -331,7 +331,7 @@ function endDay() {
   if (entry.versions.length > 20) entry.versions.splice(1, entry.versions.length - 20)
   store.recipes = [entry, ...store.recipes.filter(x => x !== entry)].slice(0, 30)
   persist()
-  Snd.play(lastSum.profit >= 0 ? 'ok' : 'bad', { vol: 0.5 })
+  Snd.play(lastSum.profit >= 0 ? 'ok' : 'bad', { vol: 0.65 })
   renderResult(); show('vResult')
 }
 
