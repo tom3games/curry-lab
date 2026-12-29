@@ -57,6 +57,7 @@ input{font:inherit}
 .howCard h2{margin:0;font-size:21px}.howCard p{margin:0;color:var(--mute);line-height:1.6;font-size:15px}
 .howNav{display:flex;align-items:center;justify-content:space-between}
 .pg{color:var(--mute);font-weight:700}
+#tAd{display:flex;justify-content:center}#tAd:empty{display:none}@media (orientation:landscape) and (max-height:560px){#tAd{display:none}}
 #howAd{flex:1;min-height:120px;display:flex;align-items:center;justify-content:center}
 /* 研究室 */
 #vLab{background:var(--bg)}
@@ -177,6 +178,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
     <p class="lead" id="tLead"></p>
     <button class="btn big" id="bStart"></button>
     <div class="row"><button class="btn sub" id="bCol"></button><button class="btn sub" id="bHow"></button></div>
+    <div id="tAd"></div>
   </div>
 </section>
 
@@ -264,7 +266,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
   setTimeout(function(){ if(errs.length) show() },60000);
 })();
 </script>
-<script type="module" src="js/main.js?v=6"></script>
+<script type="module" src="js/main.js?v=7"></script>
 <script src="support.js?v=5" data-ja="カレー1杯" data-en="a plate of curry" data-ko="카레 한 접시"></script>
 </body>
 </html>
